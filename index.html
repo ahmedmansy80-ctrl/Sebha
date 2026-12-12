@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سبحة الدعاء للمتوفين</title>
-<meta name="claude:search" content="Electronic digital tasbih (prayer bead counter) in Arabic. Tap a big button to count while repeating a chosen supplication for one or several deceased people whose names can be added and shared by link. Calm green look; similar to a dhikr counter app.">
+<meta name="claude:search" content="Arabic electronic tasbih for supplications for several deceased people. Each tap counts once and moves to the next of 20 supplications; each name has its own separate counter. Calm green look; similar to a dhikr counter app.">
 <style>
 :root{--bg:#f3efe6;--card:#fff;--ink:#1d2b24;--mute:#6b776f;--g:#1f6b4f;--g2:#2f8f6b;--gold:#b88a2e;--line:#e2dccb}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1a15;--card:#17261f;--ink:#eaf2ec;--mute:#94a89c;--g:#3fbf8c;--g2:#2f8f6b;--gold:#e0b255;--line:#25392f}}
@@ -12,12 +12,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;min-height:100vh;display:flex;justify-content:center}
 .app{width:100%;max-width:440px;padding:18px 16px 28px;display:flex;flex-direction:column;gap:14px}
 h1{font-size:20px;margin:0;text-align:center;color:var(--gold)}
-input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px}
-textarea{resize:vertical;min-height:70px}
 .names{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;font-size:18px;line-height:1.8;color:var(--gold)}
-.dua{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;font-size:20px;line-height:1.9;min-height:110px;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.chip small{opacity:.8;margin-inline-start:6px}
+.dua{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;text-align:center;font-size:22px;line-height:2;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.dua small{font-size:13px;color:var(--mute)}
 .count{text-align:center}
-.count b{font-size:64px;font-weight:700;color:var(--g);line-height:1}
+.count b{font-size:60px;font-weight:700;color:var(--g);line-height:1}
 .count span{display:block;color:var(--mute);font-size:14px;margin-top:4px}
 .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--gold));transition:width .15s}
@@ -26,54 +29,33 @@ textarea{resize:vertical;min-height:70px}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
 .btn{padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
-.btn.main{background:var(--g);color:#fff;border-color:var(--g)}
 .note{text-align:center;color:var(--mute);font-size:13px;min-height:18px}
-.hint{color:var(--mute);font-size:12.5px;margin:0}
-.hidden{display:none!important}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chip{padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
-.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
-.chip small{opacity:.8;margin-inline-start:6px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <h1>📿 سبحة الدعاء للمتوفين</h1>
-
-  <div class="names hidden" id="namesView"></div>
-
-  <div class="box" id="editor">
-    <textarea id="namesIn" placeholder="اكتب أسماء المتوفين، كل اسم في سطر"></textarea>
-    <button class="btn main" id="mk">اعمل لينك للمشاركة</button>
-    <input id="link" class="hidden" readonly>
-    <button class="btn hidden" id="cp">انسخ اللينك</button>
-    <p class="hint">اللينك بيشتغل لما تنزّل الصفحة على موقع مجاني (زي Netlify Drop أو GitHub Pages) والأسماء بتتحط جوه اللينك نفسه.</p>
-  </div>
-
-  <div class="chips hidden" id="chips"></div>
-  <select id="dua"></select>
-  <div class="dua" id="txt"></div>
+  <div class="names" id="namesView"></div>
+  <div class="chips" id="chips"></div>
+  <div class="dua"><div id="txt"></div><small id="idx"></small></div>
   <div class="count"><b id="n">0</b><span id="sub"></span></div>
   <div class="bar"><i id="bar"></i></div>
   <button class="tap" id="tap">اضغط</button>
   <div class="row">
-    <select id="target">
-      <option value="33">الهدف: 33</option>
-      <option value="100" selected>الهدف: 100</option>
-      <option value="500">الهدف: 500</option>
-      <option value="1000">الهدف: 1000</option>
-      <option value="0">بدون هدف</option>
-    </select>
     <button class="btn" id="vib">الاهتزاز: شغال</button>
     <button class="btn" id="reset">تصفير</button>
   </div>
   <div class="note" id="note"></div>
-  <div class="note">إجمالي كل الجلسات: <span id="total">0</span></div>
 </div>
 <script>
-var ONE=[
+var PEOPLE=[
+ {n:"محمد رشدي أحمد رشاد المرعشلي",f:0},
+ {n:"زينب أحمد رشاد المرعشلي",f:1},
+ {n:"فيفيان أحمد رشاد المرعشلي",f:1},
+ {n:"تامر سعيد عبد المنعم رضوان",f:0}
+];
+var M=[
 "اللهم اغفر له وارحمه وعافه واعف عنه",
 "اللهم أدخله الجنة وأعذه من عذاب القبر وعذاب النار",
 "اللهم أبدله دارًا خيرًا من داره وأهلًا خيرًا من أهله",
@@ -82,95 +64,78 @@ var ONE=[
 "اللهم ثبِّته عند السؤال",
 "اللهم اجعل قبره روضة من رياض الجنة",
 "اللهم اجعله في الفردوس الأعلى من الجنة",
-"إنا لله وإنا إليه راجعون، اللهم أجرنا في مصيبتنا واخلف لنا خيرًا منها"
+"اللهم اغسله من خطاياه بالماء والثلج والبرد",
+"اللهم أكرم نُزُله ووسِّع مُدخَله",
+"اللهم إنه عبدك وابن عبدك، نزل بك وأنت خير منزول به",
+"اللهم لا تحرمنا أجره ولا تفتنا بعده واغفر لنا وله",
+"اللهم ارفع درجته في المهديين واخلفه في عقبه في الغابرين",
+"اللهم آنِس وحشته وارحم غربته",
+"اللهم اجعل ما أصابه كفارة له وطهورًا",
+"اللهم اجعل كتابه بيمينه وحاسبه حسابًا يسيرًا",
+"اللهم ثقِّل بالحسنات ميزانه",
+"اللهم ثبِّت على الصراط قدميه وأظلَّه في ظلِّ عرشك",
+"اللهم اسقه من حوض نبيك شربة لا يظمأ بعدها أبدًا",
+"اللهم اجمعنا به في جنتك ومستقر رحمتك"
 ];
-var PRESET=["محمد رشدي أحمد رشاد المرعشلي","زينب أحمد رشاد المرعشلي","فيفيان أحمد رشاد المرعشلي","أموات المسلمين"];
-var MANY=[
-"اللهم اغفر لهم وارحمهم وعافهم واعف عنهم",
-"اللهم أدخلهم الجنة وأعذهم من عذاب القبر وعذاب النار",
-"اللهم أبدلهم دارًا خيرًا من دارهم وأهلًا خيرًا من أهلهم",
-"اللهم نقِّهم من الخطايا كما يُنقَّى الثوب الأبيض من الدنس",
-"اللهم افسح لهم في قبورهم ونوِّر لهم فيها",
-"اللهم ثبِّتهم عند السؤال",
-"اللهم اجعل قبورهم روضة من رياض الجنة",
-"اللهم اجعلهم في الفردوس الأعلى من الجنة",
-"إنا لله وإنا إليه راجعون، اللهم أجرنا في مصائبنا واخلف لنا خيرًا منها"
+var F=[
+"اللهم اغفر لها وارحمها وعافها واعف عنها",
+"اللهم أدخلها الجنة وأعذها من عذاب القبر وعذاب النار",
+"اللهم أبدلها دارًا خيرًا من دارها وأهلًا خيرًا من أهلها",
+"اللهم نقِّها من الخطايا كما يُنقَّى الثوب الأبيض من الدنس",
+"اللهم افسح لها في قبرها ونوِّر لها فيه",
+"اللهم ثبِّتها عند السؤال",
+"اللهم اجعل قبرها روضة من رياض الجنة",
+"اللهم اجعلها في الفردوس الأعلى من الجنة",
+"اللهم اغسلها من خطاياها بالماء والثلج والبرد",
+"اللهم أكرم نُزُلها ووسِّع مُدخَلها",
+"اللهم إنها أمتك وبنت عبدك، نزلت بك وأنت خير منزول به",
+"اللهم لا تحرمنا أجرها ولا تفتنا بعدها واغفر لنا ولها",
+"اللهم ارفع درجتها في المهديين واخلفها في عقبها في الغابرين",
+"اللهم آنِس وحشتها وارحم غربتها",
+"اللهم اجعل ما أصابها كفارة لها وطهورًا",
+"اللهم اجعل كتابها بيمينها وحاسبها حسابًا يسيرًا",
+"اللهم ثقِّل بالحسنات ميزانها",
+"اللهم ثبِّت على الصراط قدميها وأظلَّها في ظلِّ عرشك",
+"اللهم اسقها من حوض نبيك شربة لا تظمأ بعدها أبدًا",
+"اللهم اجمعنا بها في جنتك ومستقر رحمتك"
 ];
-function isMany(){return S.names.length&&/أموات|المسلمين|موتى/.test(S.names[S.cur])}
-function LIST(){return isMany()?MANY:ONE}
-var S={vib:true,target:100,dua:0,names:[],cur:0,counts:{}};
+var S={vib:true,cur:0,counts:{}};
 var $=function(i){return document.getElementById(i)};
-function load(){try{var s=JSON.parse(localStorage.getItem("tasbih3")||"{}");for(var k in s)S[k]=s[k]}catch(e){}}
-function save(){try{localStorage.setItem("tasbih3",JSON.stringify(S))}catch(e){}}
-function parseNames(t){return t.split(/[\n،,]+/).map(function(x){return x.trim()}).filter(Boolean).slice(0,30)}
-var shared=false;
-function readHash(){
-  var h=location.hash||"";
-  if(h.indexOf("#n=")===0){
-    try{var arr=decodeURIComponent(h.slice(3)).split("|").filter(Boolean);if(arr.length){S.names=arr;shared=true}}catch(e){}
-  }
-}
-function key(){return S.names.length?S.names[S.cur]:"_"}
-function cnt(k){return S.counts[k]||0}
-var sel=$("dua");
-function fillSelect(){
-  sel.innerHTML="";
-  LIST().forEach(function(d,i){var o=document.createElement("option");o.value=i;o.textContent=d.length>34?d.slice(0,34)+"…":d;sel.appendChild(o)});
-}
+try{var s=JSON.parse(localStorage.getItem("tasbih4")||"{}");for(var k in s)S[k]=s[k]}catch(e){}
+function save(){try{localStorage.setItem("tasbih4",JSON.stringify(S))}catch(e){}}
+function cnt(p){return S.counts[p.n]||0}
 function render(){
-  if(S.cur>=S.names.length)S.cur=0;
-  fillSelect();
-  $("txt").textContent=LIST()[S.dua]||LIST()[0];
-  var nv=$("namesView"),ch=$("chips");
-  if(S.names.length){
-    nv.classList.remove("hidden");nv.textContent=(isMany()?"الدعاء لـ: ":"الدعاء للمرحوم/ة: ")+S.names[S.cur];
-    ch.classList.toggle("hidden",S.names.length<2);ch.innerHTML="";
-    S.names.forEach(function(nm,i){
-      var b=document.createElement("button");b.className="chip"+(i===S.cur?" on":"");
-      b.textContent=nm;var s=document.createElement("small");s.textContent=cnt(nm);b.appendChild(s);
-      b.onclick=function(){S.cur=i;$("note").textContent="";save();render()};
-      ch.appendChild(b);
-    });
-  } else {nv.classList.add("hidden");ch.classList.add("hidden")}
-  if(shared)$("editor").classList.add("hidden");
-  var n=cnt(key()),tot=0;for(var k in S.counts)tot+=S.counts[k];
-  $("n").textContent=n;$("total").textContent=tot;
-  $("sub").textContent=S.target?"من "+S.target:"";
-  $("bar").style.width=S.target?Math.min(100,n/S.target*100)+"%":"0";
+  if(S.cur>=PEOPLE.length)S.cur=0;
+  var p=PEOPLE[S.cur],n=cnt(p),i=n%20,L=p.f?F:M;
+  $("namesView").textContent="الدعاء للمرحوم"+(p.f?"ة":"")+": "+p.n;
+  var ch=$("chips");ch.innerHTML="";
+  PEOPLE.forEach(function(q,j){
+    var b=document.createElement("button");b.className="chip"+(j===S.cur?" on":"");
+    b.textContent=q.n.split(" ").slice(0,2).join(" ");
+    var sm=document.createElement("small");sm.textContent=cnt(q);b.appendChild(sm);
+    b.onclick=function(){S.cur=j;$("note").textContent="";save();render()};
+    ch.appendChild(b);
+  });
+  $("txt").textContent=L[i];
+  $("idx").textContent="دعاء "+(i+1)+" من 20";
+  $("n").textContent=n;
+  $("sub").textContent="دورات كاملة: "+Math.floor(n/20);
+  $("bar").style.width=(i/20*100)+"%";
   $("vib").textContent="الاهتزاز: "+(S.vib?"شغال":"مقفول");
-  sel.value=S.dua;$("target").value=S.target;
 }
 $("tap").onclick=function(){
-  var k=key();S.counts[k]=cnt(k)+1;var n=S.counts[k];
-  if(S.vib&&navigator.vibrate){try{navigator.vibrate(S.target&&n%S.target===0?[200,80,200]:20)}catch(e){}}
-  $("note").textContent=(S.target&&n%S.target===0)?"تقبل الله منك، وصلت للهدف 🤲":"";
+  var p=PEOPLE[S.cur];S.counts[p.n]=cnt(p)+1;var n=S.counts[p.n];
+  var done=n%20===0;
+  if(S.vib&&navigator.vibrate){try{navigator.vibrate(done?[200,80,200]:20)}catch(e){}}
+  $("note").textContent=done?"تمت دورة كاملة من 20 دعاء. تقبل الله منك 🤲":"";
   save();render();
 };
-sel.onchange=function(){S.dua=+sel.value;save();render()};
-$("target").onchange=function(){S.target=+$("target").value;save();render()};
 $("vib").onclick=function(){S.vib=!S.vib;save();render()};
-$("namesIn").oninput=function(){S.names=parseNames($("namesIn").value);S.cur=0;save();render()};
-$("mk").onclick=function(){
-  S.names=parseNames($("namesIn").value);render();
-  var base=location.href.split("#")[0];
-  var url=S.names.length?base+"#n="+encodeURIComponent(S.names.join("|")):base;
-  $("link").value=url;$("link").classList.remove("hidden");$("cp").classList.remove("hidden");
-};
-$("cp").onclick=function(){
-  var v=$("link").value;
-  try{navigator.clipboard.writeText(v).then(function(){$("cp").textContent="اتنسخ ✓"},function(){$("link").select();$("cp").textContent="حدد اللينك وانسخه"})}
-  catch(e){$("link").select();$("cp").textContent="حدد اللينك وانسخه"}
-};
 var armed=false;
 $("reset").onclick=function(){
   if(!armed){armed=true;$("reset").textContent="اضغط تاني للتأكيد";setTimeout(function(){armed=false;$("reset").textContent="تصفير"},2500);return}
-  armed=false;S.counts[key()]=0;$("reset").textContent="تصفير";$("note").textContent="";save();render();
+  armed=false;S.counts[PEOPLE[S.cur].n]=0;$("reset").textContent="تصفير";$("note").textContent="";save();render();
 };
-load();
-if(S.dua>8)S.dua=0;
-readHash();
-if(!shared&&PRESET.length){S.names=PRESET;shared=true}
-if(!shared)$("namesIn").value=S.names.join("\n");
 render();
 </script>
 </body>
